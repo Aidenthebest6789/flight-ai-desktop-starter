@@ -20,7 +20,7 @@
    1. Constants & configuration
    ------------------------------------------------------------------------ */
 
-const DEFAULT_MODEL = "llama-3.1-8b-instant";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const NEW_CHAT_TITLE = "New chat";
 const EMPTY_RESPONSE_TITLE = "The model returned an empty response.";
 
@@ -112,11 +112,14 @@ const SETTINGS_FIELDS = [
   { key: "createDesktopShortcut", id: "createDesktopShortcut", kind: "checkbox" },
   { key: "createStartMenuShortcut", id: "createStartMenuShortcut", kind: "checkbox" },
   { key: "theme", id: "themeMode", kind: "select", onChange: () => previewAppearance() },
-  { key: "provider", id: "aiProvider", kind: "select" },
+  { key: "provider", id: "freeProvider", kind: "select" },
+  { key: "freeModel", id: "freeModelInput", kind: "select" },
+  { key: "paidProvider", id: "paidProvider", kind: "select" },
+  { key: "paidModel", id: "paidModelInput", kind: "select" },
   { key: "baseUrl", id: "aiBaseUrl", kind: "text" },
   { key: "fallbackProvider", id: "fallbackProvider", kind: "select" },
   { key: "fallbackBaseUrl", id: "fallbackBaseUrl", kind: "text" },
-  { key: "fallbackModel", id: "fallbackModel", kind: "text" }
+  { key: "fallbackModel", id: "fallbackModel", kind: "select" }
 ];
 
 /* ------------------------------------------------------------------------
@@ -1026,17 +1029,80 @@ function previewAppearance() {
 
 // ---- Form state -----------------------------------------------------------
 
-function hasUnsavedSettings() {
-  if (!savedSettings) return false;
-  const model = $("modelInput").value.trim() || DEFAULT_MODEL;
-  if (model !== savedSettings.model) return true;
-  if ($("apiKey").value.trim()) return true;
-  if ($("appLockPin").value) return true;
-  return SETTINGS_FIELDS.some(field => readField(field) !== savedSettings[field.key]);
+const SETTINGS_KEYS_TO_TRACK = [
+  "freeProvider", "freeModel", "paidProvider", "paidModel",
+  "fallbackProvider", "fallbackModel", "fallbackBaseUrl", "baseUrl",
+  "apiKey", "appLockPin",
+  ...SETTINGS_FIELDS.map(f => f.key)
+];
+
+let autoSaveTimer = null;
+const AUTO_SAVE_DELAY_MS = 800;
+
+function getFieldKind(key) {
+  const field = SETTINGS_FIELDS.find(f => f.key === key);
+  return field?.kind || "text";
 }
 
-function updateSaveBar() {
-  $("saveSettingsBar").classList.toggle("hidden", !hasUnsavedSettings());
+function readFieldByKey(key) {
+  const element = $(key);
+  if (!element) return undefined;
+  const kind = getFieldKind(key);
+  return kind === "checkbox" ? element.checked : element.value;
+}
+
+function hasUnsavedSettings() {
+  if (!savedSettings) return false;
+  return SETTINGS_KEYS_TO_TRACK.some(key => {
+    const current = readFieldByKey(key);
+    const saved = savedSettings[key];
+    return current !== saved;
+  });
+}
+
+function scheduleAutoSave() {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(async () => {
+    if (hasUnsavedSettings()) {
+      await autoSaveSettings();
+    }
+  }, AUTO_SAVE_DELAY_MS);
+}
+
+async function autoSaveSettings() {
+  try {
+    await window.personalAI.saveSettings(collectSettingsPayload());
+    await refreshSettings();
+    showNotification("Your settings have been saved successfully", "success");
+    return true;
+  } catch (error) {
+    showNotification(`Your settings could not be saved: ${errorMessage(error, "Unknown error")}`, "failure");
+    return false;
+  }
+}
+
+function showNotification(message, type) {
+  const toast = $("appNotification");
+  const title = $("appNotificationTitle");
+  const messageEl = $("appNotificationMessage");
+  title.textContent = type === "success" ? "Settings saved" : "Settings error";
+  messageEl.textContent = message;
+  toast.className = `app-notification ${type}`;
+  toast.hidden = false;
+  clearTimeout(toast.dismissTimer);
+  toast.dismissTimer = setTimeout(() => {
+    if (toast.textContent === message) {
+      toast.hidden = true;
+      title.textContent = "";
+      messageEl.textContent = "";
+    }
+  }, 5000);
+}
+
+function dismissNotification() {
+  const toast = $("appNotification");
+  toast.hidden = true;
+  clearTimeout(toast.dismissTimer);
 }
 
 function updateCustomPersonalityVisibility() {
@@ -1049,19 +1115,6 @@ function updateAppLockPinVisibility() {
   const visible = $("appLockEnabled").checked;
   $("appLockPin").hidden = !visible;
   $("appLockPin").previousElementSibling.hidden = !visible;
-}
-
-function selectModel(model) {
-  const select = $("modelInput");
-  select.querySelector("[data-current-model]")?.remove();
-  if (![...select.options].some(option => option.value === model)) {
-    const option = document.createElement("option");
-    option.value = model;
-    option.textContent = `Current: ${model}`;
-    option.dataset.currentModel = "true";
-    select.append(option);
-  }
-  select.value = model;
 }
 
 function populateModelSelect(select, models, paidModels, selected) {
@@ -1097,16 +1150,14 @@ async function populateModelDropdown(selectElement, providerId, selectedModel) {
   return baseUrl;
 }
 
-async function updateProviderDependentFields(providerId) {
-  const baseUrl = await populateModelDropdown($("modelInput"), providerId, $("modelInput").value);
+async function updateFreeProviderDependentFields(providerId) {
+  const baseUrl = await populateModelDropdown($("freeModelInput"), providerId, $("freeModelInput").value);
   $("aiBaseUrl").value = baseUrl;
+}
 
-  // Auto-set fallback: if none or same as primary, clear it.
-  const fallbackSelect = $("fallbackProvider");
-  if (!fallbackSelect.value || fallbackSelect.value === providerId) {
-    fallbackSelect.value = "";
-  }
-  await updateFallbackDependentFields();
+async function updatePaidProviderDependentFields(providerId) {
+  const baseUrl = await populateModelDropdown($("paidModelInput"), providerId, $("paidModelInput").value);
+  $("aiBaseUrl").value = baseUrl;
 }
 
 async function updateFallbackDependentFields() {
@@ -1115,17 +1166,58 @@ async function updateFallbackDependentFields() {
   const fallbackModelSelect = $("fallbackModel");
 
   fallbackBaseUrl.value = "";
-  populateModelSelect(fallbackModelSelect, [], "");
+  populateModelSelect(fallbackModelSelect, [], "", "");
 
   if (!fallbackId) return;
   const baseUrl = await populateModelDropdown(fallbackModelSelect, fallbackId, $("fallbackModel").value);
   fallbackBaseUrl.value = baseUrl;
 }
 
+async function populateFreeProviders(selectedProvider, selectedModel) {
+  const providers = await window.personalAI.getProviderList();
+  const freeProviders = providers.filter(p => !p.paidModels?.length);
+  const select = $("freeProvider");
+  select.replaceChildren();
+  for (const p of freeProviders) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.label;
+    select.append(opt);
+  }
+  if (selectedProvider) select.value = selectedProvider;
+  if (freeProviders.length > 0) {
+    await populateModelDropdown($("freeModelInput"), select.value || freeProviders[0].id, selectedModel);
+  } else {
+    $("freeModelInput").replaceChildren();
+  }
+}
+
+async function populatePaidProviders(selectedProvider, selectedModel) {
+  const providers = await window.personalAI.getProviderList();
+  const paidProviders = providers.filter(p => p.paidModels?.length);
+  const select = $("paidProvider");
+  select.replaceChildren();
+  for (const p of paidProviders) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.label;
+    select.append(opt);
+  }
+  if (selectedProvider) select.value = selectedProvider;
+  if (paidProviders.length > 0) {
+    await populateModelDropdown($("paidModelInput"), select.value || paidProviders[0].id, selectedModel);
+  } else {
+    $("paidModelInput").replaceChildren();
+  }
+}
+
 function collectSettingsPayload() {
   const payload = {
     apiKey: $("apiKey").value,
-    model: $("modelInput").value,
+    freeProvider: $("freeProvider").value,
+    freeModel: $("freeModelInput").value,
+    paidProvider: $("paidProvider").value,
+    paidModel: $("paidModelInput").value,
     appLockPin: $("appLockPin").value
   };
   SETTINGS_FIELDS.forEach(field => {
@@ -1135,6 +1227,19 @@ function collectSettingsPayload() {
 }
 
 async function refreshSettings() {
+  // Verify required DOM elements exist
+  const requiredElements = [
+    "freeProvider", "freeModelInput", "paidProvider", "paidModelInput",
+    "aiBaseUrl", "apiKey", "fallbackProvider", "fallbackBaseUrl", "fallbackModel",
+    "modelName", "connectionText", "keyStatus", "appLockPin",
+    "createDesktopShortcut", "createStartMenuShortcut", "themeMode"
+  ];
+  for (const id of requiredElements) {
+    if (!$(id)) {
+      console.error(`Settings element not found: ${id}`);
+    }
+  }
+
   const settings = await window.personalAI.getSettings();
 
   savedSettings = {
@@ -1149,15 +1254,48 @@ async function refreshSettings() {
   applyAppearance(settings);
   updateMainViewChrome(); // also applies the saved language
 
-  $("modelName").textContent = settings.model.split("/").pop();
+  // Display current model name
+  const hasFreeProvider = settings.freeProvider && settings.freeModel;
+  const hasPaidProvider = settings.paidProvider && settings.paidModel;
+  const hasLegacyProvider = settings.provider && settings.model;
+  
+  if (hasFreeProvider) {
+    $("modelName").textContent = settings.freeModel.split("/").pop();
+  } else if (hasPaidProvider) {
+    $("modelName").textContent = settings.paidModel.split("/").pop();
+  } else if (hasLegacyProvider) {
+    $("modelName").textContent = settings.model.split("/").pop();
+  } else {
+    $("modelName").textContent = "Not set";
+  }
   $("connectionText").textContent = settings.hasApiKey ? "AI configuration saved" : "API key needed";
   $("connectionText").previousElementSibling.classList.toggle("ok", settings.hasApiKey);
   $("keyStatus").textContent = settings.hasApiKey
     ? "An encrypted API key is saved on this PC. Leave blank to keep it."
     : "No API key saved yet.";
 
-  await populateModelDropdown($("modelInput"), settings.provider, settings.model);
-  selectModel(settings.model);
+  // Populate free providers
+  let freeProvider = settings.freeProvider;
+  let freeModel = settings.freeModel;
+  let paidProvider = settings.paidProvider;
+  let paidModel = settings.paidModel;
+
+  // Migrate from old provider/model if new fields don't exist
+  if (!freeProvider && !paidProvider && settings.provider) {
+    const providerList = await window.personalAI.getProviderList();
+    const providerInfo = providerList.find(p => p.id === settings.provider);
+    if (providerInfo && providerInfo.free === false) {
+      paidProvider = settings.provider;
+      paidModel = settings.model;
+    } else {
+      freeProvider = settings.provider;
+      freeModel = settings.model;
+    }
+  }
+
+  await populateFreeProviders(freeProvider, freeModel);
+  // Populate paid providers
+  await populatePaidProviders(paidProvider, paidModel);
 
   if (settings.fallbackProvider) {
     await populateModelDropdown($("fallbackModel"), settings.fallbackProvider, settings.fallbackModel);
@@ -1181,24 +1319,6 @@ async function refreshSettings() {
   updateAppLockPinVisibility();
   $("graphicsRestartNotice").hidden = !settings.hardwareAccelerationRestartRequired;
   $("settingsFeedback").textContent = "";
-  updateSaveBar();
-}
-
-async function saveSettings() {
-  const button = $("saveSettings");
-  button.disabled = true;
-  $("settingsStatus").textContent = "Saving securely on this PC…";
-  try {
-    await window.personalAI.saveSettings(collectSettingsPayload());
-    await refreshSettings();
-    $("settingsStatus").textContent = "";
-    $("settingsFeedback").textContent = "Settings saved securely on this PC.";
-  } catch (error) {
-    $("settingsStatus").textContent = errorMessage(error, "Settings could not be saved.");
-  } finally {
-    button.disabled = false;
-    updateSaveBar();
-  }
 }
 
 // ---- Tabs -----------------------------------------------------------------
@@ -1253,7 +1373,9 @@ function renderUpdateLog() {
     const tag = document.createElement("span");
     tag.className = "update-log-tag";
     if (entry.tag === "new") {
-      tag.textContent = "Most Recent";
+      tag.textContent = "Latest Version";
+    } else if (entry.tag === "old") {
+      tag.textContent = "Previous";
     } else {
       tag.hidden = true;
     }
@@ -1283,6 +1405,68 @@ function renderUpdateLog() {
 
     card.append(header, body);
     list.append(card);
+  }
+
+  // Planned changes section
+  if (PLANNED_NEXT_UPDATE && PLANNED_NEXT_UPDATE.length > 0) {
+    const plannedCard = document.createElement("div");
+    plannedCard.className = "update-log-card";
+
+    const header = document.createElement("div");
+    header.className = "update-log-header";
+
+    const version = document.createElement("div");
+    version.className = "update-log-version";
+    version.textContent = "Planned for next update";
+
+    const tag = document.createElement("span");
+    tag.className = "update-log-tag";
+    tag.textContent = "Planned";
+
+    header.append(version, tag);
+
+    const body = document.createElement("div");
+    body.className = "update-log-body";
+    const ul = document.createElement("ul");
+    ul.className = "update-log-changes";
+    for (const change of PLANNED_NEXT_UPDATE) {
+      const li = document.createElement("li");
+      li.textContent = change;
+      ul.append(li);
+    }
+    body.append(ul);
+
+    plannedCard.append(header, body);
+    list.append(plannedCard);
+  }
+
+  // Next Update Release section
+  if (NEXT_UPDATE_PREDICTED) {
+    const nextCard = document.createElement("div");
+    nextCard.className = "update-log-card next-update-card";
+
+    const header = document.createElement("div");
+    header.className = "update-log-header";
+
+    const version = document.createElement("div");
+    version.className = "update-log-version";
+    version.textContent = "Next Update Release";
+
+    const tag = document.createElement("span");
+    tag.className = "update-log-tag";
+    tag.textContent = "Scheduled";
+
+    header.append(version, tag);
+
+    const body = document.createElement("div");
+    body.className = "update-log-body";
+    const p = document.createElement("p");
+    p.style.cssText = "margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6";
+    p.innerHTML = `<strong>Next update predicted on:</strong> ${NEXT_UPDATE_PREDICTED}`;
+    body.append(p);
+
+    nextCard.append(header, body);
+    list.append(nextCard);
   }
 }
 
@@ -1566,8 +1750,11 @@ function openSettingsModal() {
   });
 }
 
-function closeSettings() {
-  if (hasUnsavedSettings() && !window.confirm("Discard your unsaved settings?")) return;
+async function closeSettings() {
+  if (hasUnsavedSettings()) {
+    const saved = await autoSaveSettings();
+    if (!saved) return; // Show error, don't close
+  }
   if (savedSettings) applyAppearance(savedSettings);
   else applyTheme("dark");
   window.applyLocale(savedSettings?.language || "en");
@@ -1596,7 +1783,7 @@ function trapFocus(event, container) {
   }
 }
 
-function handleDocumentKeydown(event) {
+async function handleDocumentKeydown(event) {
   if (event.key === "Tab") {
     if (!$("renameConversationModal").classList.contains("hidden")) {
       trapFocus(event, $("renameConversationModal"));
@@ -1614,7 +1801,7 @@ function handleDocumentKeydown(event) {
     if (!busy) closeRenameConversation();
     return;
   }
-  if (!$("settingsModal").classList.contains("hidden")) closeSettings();
+  if (!$("settingsModal").classList.contains("hidden")) await closeSettings();
 }
 
 function handleContextMenuKeydown(event) {
@@ -1721,10 +1908,11 @@ function wireConversationEvents() {
 
 function wireSettingsEvents() {
   $("openSettings").addEventListener("click", openSettingsModal);
-  $("closeSettings").addEventListener("click", closeSettings);
-  $("settingsModal").addEventListener("click", event => {
-    if (event.target.id === "settingsModal") closeSettings();
+  $("closeSettings").addEventListener("click", async () => await closeSettings());
+  $("settingsModal").addEventListener("click", async event => {
+    if (event.target.id === "settingsModal") await closeSettings();
   });
+  $("dismissAppNotification").addEventListener("click", dismissNotification);
   document.addEventListener("keydown", handleDocumentKeydown);
 
   // Tabs
@@ -1741,34 +1929,48 @@ function wireSettingsEvents() {
     const eventName = field.kind === "text" ? "input" : "change";
     $(field.id).addEventListener(eventName, () => {
       field.onChange?.();
-      updateSaveBar();
+      scheduleAutoSave();
     });
   });
-  $("modelInput").addEventListener("input", updateSaveBar);
-  $("modelInput").addEventListener("change", updateSaveBar);
-  $("apiKey").addEventListener("input", updateSaveBar);
-  $("appLockPin").addEventListener("input", updateSaveBar);
+  $("freeModelInput").addEventListener("change", scheduleAutoSave);
+  $("paidModelInput").addEventListener("change", scheduleAutoSave);
+  $("apiKey").addEventListener("input", scheduleAutoSave);
+  $("appLockPin").addEventListener("input", scheduleAutoSave);
 
   // Provider-driven fields: changing the provider updates the base URL, models,
   // and auto-sets the fallback provider.
-  $("aiProvider").addEventListener("change", async () => {
-    await updateProviderDependentFields($("aiProvider").value);
-    updateSaveBar();
+  $("freeProvider").addEventListener("change", async () => {
+    await updateFreeProviderDependentFields($("freeProvider").value);
+    scheduleAutoSave();
+  });
+  $("paidProvider").addEventListener("change", async () => {
+    await updatePaidProviderDependentFields($("paidProvider").value);
+    scheduleAutoSave();
   });
   $("fallbackProvider").addEventListener("change", async () => {
     await updateFallbackDependentFields();
-    updateSaveBar();
+    scheduleAutoSave();
   });
 
   // Actions
   $("clearAiMemory").addEventListener("click", () => {
     $("aiMemory").value = "";
-    updateSaveBar();
   });
   $("clearAllHistory").addEventListener("click", clearAllChatHistory);
   $("refreshStoredData").addEventListener("click", refreshStoredDataInfo);
   $("openStoredData").addEventListener("click", openStoredDataFolder);
-  $("saveSettings").addEventListener("click", saveSettings);
+
+  // Enter key to save settings when focused in settings panel
+  document.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      const active = document.activeElement;
+      const settingsPanel = document.querySelector(".settings-panel:not([hidden])");
+      if (settingsPanel && settingsPanel.contains(active) && active.tagName !== "TEXTAREA") {
+        event.preventDefault();
+        autoSaveSettings();
+      }
+    }
+  });
 
   systemThemeQuery.addEventListener("change", () => {
     if ($("themeMode").value === "system" || savedSettings?.theme === "system") {

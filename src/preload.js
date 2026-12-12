@@ -40,7 +40,8 @@ const CHANNELS = Object.freeze({
     providerFallback: "chat:providerFallback"
   },
   providers: {
-    models: "providers:models"
+    models: "providers:models",
+    list: "providers:list"
   },
   history: {
     load: "history:load",
@@ -113,6 +114,7 @@ const personalAI = {
 
   // ---- Providers ------------------------------------------------------------
   getProviderModels: providerId => invoke(CHANNELS.providers.models, providerId),
+  getProviderList: () => invoke(CHANNELS.providers.list),
 
   // ---- Chat history -------------------------------------------------------
   loadHistory: () => invoke(CHANNELS.history.load),

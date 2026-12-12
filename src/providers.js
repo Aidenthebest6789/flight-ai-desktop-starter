@@ -1,18 +1,66 @@
 "use strict";
 
 /* ==========================================================================
-   Provider registry (light + free models only)
+   Provider registry
    --------------------------------------------------------------------------
-   - Groq: only free GPT‑OSS + small Llama models
-   - OpenAI: free gpt‑4o‑mini
-   - Anthropic: Claude (paid)
-   - OpenRouter: only free models
-   - Together: only free models
-   - Mistral: only free models
-   - DeepSeek: only free models
+   Checked against each provider's own documentation on 11 Dec 2026.
+
+   FREE (no credit card; work with a plain API key):
+   - Groq:        OpenAI GPT-OSS 120B / 20B (the only Groq chat models still
+                  offered on the free plan; Llama 3.1 8B / 3.3 70B are now
+                  Enterprise-only). Free limits drop to 10 requests/minute and
+                  100 requests/day per model from 14 Dec 2026.
+   - OpenRouter:  "openrouter/free" router plus a few ":free" models. Free
+                  models rotate often, so the router is the safest default.
+                  Free limits: 20 requests/minute, ~50 requests/day (more once
+                  you have bought credits).
+   - Google:      Gemini Flash models on the AI Studio free tier. Google may
+                  use free-tier prompts to improve its products, and the free
+                  tier is not offered in every region.
+
+   PAID (listed in paidModels so the UI can flag them):
+   - Anthropic:   Claude Fable / Opus / Sonnet / Haiku (current generation).
+   - OpenAI, DeepSeek, Mistral, Together: no free API access any more
+                  (Mistral and Together require prepaid credits; DeepSeek and
+                  OpenAI are pay-as-you-go). Kept so saved settings and existing
+                  keys keep working.
    ========================================================================== */
 
-const DEFAULT_MODEL = "llama-3.1-8b-instant";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+
+const ANTHROPIC_MODELS = [
+  "claude-fable-5-2",   // strongest: demanding reasoning, long-horizon agentic work
+  "claude-opus-5-5",    // long-running agentic coding and knowledge work
+  "claude-sonnet-5-5",  // best balance of speed and intelligence
+  "claude-haiku-5-5"    // fastest, lowest cost
+];
+
+const OPENAI_MODELS = [
+  "gpt-6-astra",   // flagship
+  "gpt-6.1-sol",   // near-flagship at lower cost
+  "gpt-6.1-terra", // fast and efficient
+  "gpt-6-luna"     // cheapest, high-volume
+];
+
+const DEEPSEEK_MODELS = [
+  "deepseek-flash",  // fast and very cheap (current name for V4 Flash)
+  "deepseek-v4-pro"  // strongest DeepSeek
+];
+
+const MISTRAL_MODELS = [
+  "mistral-small-latest",
+  "mistral-medium-latest",
+  "mistral-large-latest"
+];
+
+const TOGETHER_MODELS = [
+  "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "zai-org/GLM-5.3-Flash",
+  "zai-org/GLM-5.3",
+  "moonshotai/Kimi-K3",
+  "deepseek-ai/DeepSeek-V4-Pro-0813",
+  "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+];
 
 const PROVIDERS = Object.freeze([
   {
@@ -21,19 +69,34 @@ const PROVIDERS = Object.freeze([
     baseUrl: "https://api.groq.com/openai/v1",
     defaultModel: DEFAULT_MODEL,
     models: [
-      // Free + lightweight Groq models
-      "openai/gpt-oss-20b",        // free
-      "openai/gpt-oss-120b"        // free
+      "openai/gpt-oss-120b", // free, strongest
+      "openai/gpt-oss-20b"   // free, fastest
     ]
   },
 
   {
-    id: "openai",
-    label: "OpenAI",
-    baseUrl: "https://api.openai.com/v1",
-    defaultModel: "gpt-4o-mini",
+    id: "openrouter",
+    label: "OpenRouter",
+    baseUrl: "https://openrouter.ai/api/v1",
+    defaultModel: "openrouter/free",
     models: [
-      "gpt-4o-mini" // free
+      "openrouter/free",                        // router: picks a working free model per request
+      "nvidia/nemotron-3-ultra-550b-a55b:free", // 550B reasoning / agents, 1M context
+      "google/gemma-4-31b-it:free",             // Gemma 4 31B
+      "meta/muse-ember-1.1:free",               // fast Meta model for chat and coding
+      "nvidia/nemotron-3.5-super-vl:free",      // 120B multimodal, 1M context
+      "google/gemma-4-26b-a4b-it:free"          // Gemma 4 26B MoE
+    ]
+  },
+
+  {
+    id: "google",
+    label: "Google Gemini",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    defaultModel: "gemini-3.8-flash",
+    models: [
+      "gemini-3.8-flash",     // free tier, strongest Flash
+      "gemini-3.5-flash-lite" // free tier, fastest
     ]
   },
 
@@ -41,42 +104,27 @@ const PROVIDERS = Object.freeze([
     id: "anthropic",
     label: "Anthropic",
     baseUrl: "https://api.anthropic.com/v1",
-    defaultModel: "claude-3-5-sonnet-20241022",
-    models: [
-      "claude-3-5-sonnet-20241022",
-      "claude-3-5-haiku-20241022",
-      "claude-3-opus-20240229"
-    ],
-    paidModels: new Set([
-      "claude-3-5-sonnet-20241022",
-      "claude-3-5-haiku-20241022",
-      "claude-3-opus-20240229"
-    ])
+    defaultModel: "claude-sonnet-5-5",
+    models: ANTHROPIC_MODELS,
+    paidModels: new Set(ANTHROPIC_MODELS)
   },
 
   {
-    id: "openrouter",
-    label: "OpenRouter",
-    baseUrl: "https://openrouter.ai/api/v1",
-    defaultModel: "openai/gpt-4o-mini",
-    models: [
-      "openai/gpt-4o-mini",
-      "meta-llama/llama-3.1-8b-instruct",
-      "deepseek/deepseek-chat",
-      "google/gemini-2.0-flash"
-    ]
+    id: "openai",
+    label: "OpenAI",
+    baseUrl: "https://api.openai.com/v1",
+    defaultModel: "gpt-6-luna",
+    models: OPENAI_MODELS,
+    paidModels: new Set(OPENAI_MODELS)
   },
 
   {
-    id: "together",
-    label: "Together",
-    baseUrl: "https://api.together.xyz/v1",
-    defaultModel: "meta-llama/Llama-3.1-8B-Instruct-Turbo",
-    models: [
-      "meta-llama/Llama-3.1-8B-Instruct-Turbo",
-      "mistralai/Mixtral-8x7B-Instruct-v0.1",
-      "Qwen/Qwen2.5-7B-Instruct"
-    ]
+    id: "deepseek",
+    label: "DeepSeek",
+    baseUrl: "https://api.deepseek.com",
+    defaultModel: "deepseek-flash",
+    models: DEEPSEEK_MODELS,
+    paidModels: new Set(DEEPSEEK_MODELS)
   },
 
   {
@@ -84,24 +132,17 @@ const PROVIDERS = Object.freeze([
     label: "Mistral",
     baseUrl: "https://api.mistral.ai/v1",
     defaultModel: "mistral-small-latest",
-    models: [
-      "mistral-small-latest",
-      "pixtral-12b-2409",
-      "open-mistral-nemo"
-    ]
+    models: MISTRAL_MODELS,
+    paidModels: new Set(MISTRAL_MODELS)
   },
 
   {
-    id: "deepseek",
-    label: "DeepSeek",
-    baseUrl: "https://api.deepseek.com/v1",
-    defaultModel: "deepseek/deepseek‑v4.1‑flash‑free",
-    models: [
-      "deepseek/deepseek‑v4.1‑flash‑free",
-      "deepseek/deepseek‑v4‑flash‑0731",
-      "deepseek‑v4‑flash",
-      "deepseek‑v3.2‑thinking"
-    ]
+    id: "together",
+    label: "Together",
+    baseUrl: "https://api.together.xyz/v1",
+    defaultModel: "deepseek-ai/DeepSeek-V4-Flash-0731",
+    models: TOGETHER_MODELS,
+    paidModels: new Set(TOGETHER_MODELS)
   }
 ].map(p => Object.freeze({ ...p, requiresKey: true })));
 
@@ -109,6 +150,7 @@ const LEGACY_ALIASES = Object.freeze({
   "openai-compatible": "openai",
   "OpenAI-compatible": "openai",
   "Groq": "groq",
+  "gemini": "google",
   "ollama": "groq",
   "lmstudio": "groq"
 });
@@ -124,6 +166,20 @@ function providerBaseUrl(id) {
 
 function providerModels(id) {
   return getProvider(id).models;
+}
+
+// Returns `model` if this provider offers it, otherwise the provider's default. Use it when
+// loading saved settings so a retired model ID (for example "llama-3.1-8b-instant" on Groq)
+// falls back to a working one instead of failing on every request.
+function resolveModel(id, model) {
+  const provider = getProvider(id);
+  const wanted = typeof model === "string" ? model.trim() : "";
+  return wanted && provider.models.includes(wanted) ? wanted : provider.defaultModel;
+}
+
+function isPaidModel(id, model) {
+  const provider = getProvider(id);
+  return Boolean(provider.paidModels && provider.paidModels.has(model));
 }
 
 /* --------------------------------------------------------------------------
@@ -230,6 +286,8 @@ module.exports = {
   getProvider,
   providerBaseUrl,
   providerModels,
+  resolveModel,
+  isPaidModel,
   normalizeBaseUrl,
   resolveBaseUrl,
   chatEndpoint,

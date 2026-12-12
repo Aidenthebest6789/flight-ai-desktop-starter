@@ -89,11 +89,11 @@
           <form id="chatForm" class="composer">
             <textarea id="prompt" rows="1" placeholder="Message Personal AI…" data-i18n-placeholder="messagePlaceholder" aria-label="Message Personal AI" aria-describedby="composerHint" autocomplete="off" spellcheck="true"></textarea>
             <div class="composer-footer">
-              <span data-i18n="aiMistakes">AI can make mistakes. Check important information.</span>
-              <button id="sendButton" type="submit" aria-label="Send" title="Send">↑</button>
+              <span class="composer-warning" data-i18n="aiMistakes">AI can make mistakes. Check important information.</span>
+              <span class="composer-hint" data-i18n="composerHint">Enter to send · Shift + Enter for a new line</span>
+              <button id="sendButton" type="submit" aria-label="Send" title="Send" class="send-button">↑</button>
             </div>
           </form>
-          <div id="composerHint" class="composer-hint" data-i18n="composerHint">Enter to send · Shift + Enter for a new line</div>
         </div>
       </div>
 
@@ -247,17 +247,29 @@
             <h3 data-i18n="aiConfiguration">AI Configuration</h3>
             <p class="modal-description">Choose an AI provider, add its API key, and personalize how the AI responds. Your API key is encrypted on this PC.</p>
 
-            <label for="aiProvider" data-i18n="aiProvider">AI provider</label>
-            <select id="aiProvider">
-              <option value="groq" data-i18n="providerGroq">Groq</option>
-              <option value="openai" data-i18n="providerOpenAI">OpenAI</option>
-              <option value="openrouter" data-i18n="providerOpenRouter">OpenRouter</option>
-              <option value="together" data-i18n="providerTogether">Together</option>
-              <option value="mistral" data-i18n="providerMistral">Mistral</option>
-              <option value="deepseek" data-i18n="providerDeepSeek">DeepSeek</option>
-              <option value="anthropic" data-i18n="providerAnthropic">Claude</option>
-            </select>
-            <div class="field-help" data-i18n="aiProviderDescription">The primary provider used to generate responses.</div>
+            <!-- Free Models -->
+            <div class="preference-card" style="margin-bottom:18px">
+              <div>
+                <label for="freeProvider" data-i18n="freeProvider">Free Models</label>
+                <p data-i18n="freeProviderDescription">Providers with free tiers. No payment required.</p>
+              </div>
+              <select id="freeProvider" aria-describedby="freeModelNote"></select>
+            </div>
+            <label for="freeModelInput" data-i18n="freeModel">Free Model</label>
+            <select id="freeModelInput" aria-describedby="freeModelNote"></select>
+            <div id="freeModelNote" class="field-help">Models from your selected free provider.</div>
+
+            <!-- Paid Models -->
+            <div class="preference-card" style="margin-bottom:18px">
+              <div>
+                <label for="paidProvider" data-i18n="paidProvider">Paid Models</label>
+                <p data-i18n="paidProviderDescription">Providers that require a paid subscription or credits.</p>
+              </div>
+              <select id="paidProvider" aria-describedby="paidModelNote"></select>
+            </div>
+            <label for="paidModelInput" data-i18n="paidModel">Paid Model</label>
+            <select id="paidModelInput" aria-describedby="paidModelNote"></select>
+            <div id="paidModelNote" class="field-help">Models from your selected paid provider.</div>
 
             <label for="aiBaseUrl" data-i18n="aiBaseUrl">Provider base URL</label>
             <input id="aiBaseUrl" type="url" inputmode="url" readonly spellcheck="false" placeholder="https://api.groq.com/openai/v1" aria-describedby="aiBaseUrlNote aiBaseUrlSafety" aria-readonly="true">
@@ -267,10 +279,6 @@
             <label for="apiKey">API key</label>
             <input id="apiKey" type="password" maxlength="512" placeholder="Enter a new key, or leave blank to keep the saved key" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-describedby="keyStatus">
             <div id="keyStatus" class="field-help" role="status" aria-live="polite">No API key saved yet.</div>
-
-            <label for="modelInput">Model</label>
-            <select id="modelInput" aria-describedby="previewModelsNote"></select>
-            <div id="previewModelsNote" class="field-help">Models are shown for your selected provider.</div>
 
             <div class="preference-card" style="margin-top:18px">
               <div>
@@ -527,10 +535,6 @@
       </div>
 
       <div id="settingsFeedback" class="settings-feedback" role="status" aria-live="polite"></div>
-      <div id="saveSettingsBar" class="settings-save-bar hidden">
-        <div><strong data-i18n="unsavedChanges">Unsaved changes</strong><span id="settingsStatus" class="field-help">Save to keep your settings on this PC.</span></div>
-        <button id="saveSettings" class="primary-button" type="button" data-i18n="saveSettings">Save settings</button>
-      </div>
     </div>
   </div>
 

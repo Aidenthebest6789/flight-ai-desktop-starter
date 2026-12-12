@@ -1,21 +1,166 @@
-MIT License
+PERSONAL AI
+SOFTWARE LICENSE
 
-Copyright (c) 2026 Aidenthebest6789
+Copyright (c) 2026 Personal AI. All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Effective Date: December 11, 2026
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This Proprietary Software License Agreement ("Agreement") regulates the downloading, installing, and using of Personal AI and its source code, compiled application, installer, documentation, design, and related material (hereinafter referred to as the "Software").
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+By downloading, installing, accessing, and/or using the Software, you accept this Agreement. If you do not agree with the terms stated below, you cannot download, install, access, and/or use the Software.
+
+1. OWNERSHIP AND INTELLECTUAL PROPERTY
+
+Personal AI is proprietary software. The copyright holder remains the owner of all rights in the Software.
+
+This includes, but is not limited to:
+
+Source code and its software structure.
+Executable files, installers and installation packages.
+User interface, layout, and visuals.
+Functionality of the Application.
+Documentation, written material and related material.
+Product names, logos, branding, and other identification material.
+
+The user does not acquire any rights of ownership in the Software as a result of downloading, installing, and using the Software.
+
+The copyright holder retains all rights that are not granted in this Agreement.
+
+2. LICENSE GRANT AND PERMITTED USE
+
+Provided that the requirements of this Agreement are met, users are hereby granted a non-exclusive, non-transferable, and limited license to:
+
+Install and run the Officially Distributed version of Personal AI Software on compatible devices.
+Access the features of the Software.
+Use the Software for personal and non-commercial purposes.
+
+The above license does not confer ownership and/or intellectual property rights over the Software.
+
+3. RESTRICTIONS AND PROHIBITED ACTIVITIES
+
+Without express written authorization of the copyright holder, users are strictly prohibited from:
+
+3.1. Unauthorized Reproduction and Redistribution
+
+Copying, reproducing, republishing, or redistributing the Software or any significant portion thereof.
+Uploading, sharing, mirroring, or distributing any installation packages or executable files of the Software.
+Storing unofficial copies of the Software on third party websites, repositories, or similar locations.
+
+3.2. Source Code and Derivative Works
+
+Reproducing, publishing, distributing, or making public the proprietary source code of the Software.
+Making modifications, translations, adaptations, or derivative works of the Software.
+Developing, publishing, or distributing forks or alternative versions of the Software.
+Copying or reusing significant parts of the proprietary code, architecture, or proprietary implementation of the Software in other products.
+
+3.2. Source Code and Derivative Works
+
+Copying, publication, distribution or public availability of the proprietary source code of the Software.
+Modification, adaptation, translation or creation of derivative works on the basis of the Software.
+Creation, publication or distribution of unauthorized forks or alternative versions created on the basis of the Software.
+Reuse of significant portions of the Software's code, architecture or proprietary implementation in other works.
+
+3.3. Reverse Engineering
+
+Decompilation, decompilation or reconstruction of the Software's source code or implementation thereof, except when such limitations are prohibited by applicable law.
+Circumvention of technical protection or access limitations built-in the Software.
+
+3.4. Commercial Redistribution
+
+Sale, sublicensing, rental, lease or commercial distribution of the Software without prior written authorization.
+Inclusion of the Software or significant portions of its proprietary code in other commercial products without permission.
+
+3.5. Unauthorized Representation
+
+Representation of modified or redistributed versions of Personal AI as official releases.
+Use of Personal AI name, brand or identity to represent unofficial product as official release.
+
+4. OFFICIAL DISTRIBUTION CHANNELS
+
+Personal AI may be distributed via official distribution channels authorized by the copyright holder.
+
+Users can download and install the Software from such official distribution channels for the allowed personal use.
+
+Users are not entitled to distribute, mirror, repackage, or independently host the Software or its installation files.
+
+The copyright holder reserves the right to change, replace, restrict, suspend, or cancel any official distribution channels at any time.
+
+5. UPDATES AND MODIFICATIONS
+
+The copyright holder may release updates, patches, improvements, new features, or any other modifications of the Software.
+
+Updates may be automatically delivered or via official distribution channels.
+
+All updates, modifications, and versions of Personal AI following this version will be covered by this Agreement unless otherwise is stated in a separate license.
+
+The copyright holder is not obligated to provide updates, maintenance, technical support, or continuous availability of the Software.
+
+6. THIRD-PARTY COMPONENTS AND SERVICES
+
+Personal AI software may use or depend upon third-party libraries, frameworks, APIs, AI providers, and other third-party services.
+
+Such third-party components and services may be subject to their own licensing and usage terms and conditions.
+
+The provisions of this Agreement do not override or supersede applicable licenses and terms governing independently licensed third-party components.
+
+It is up to the Users to follow the terms and conditions of any third-party services that they decide to use through Personal AI.
+
+7. TERMINATION OF LICENSE
+
+This license is valid until terminated.
+
+The copyright holder has the right to terminate a User's license if the User breaches the terms of this Agreement in a material way.
+
+In case of termination, the User must immediately cease all actions not allowed under this Agreement and stop using the Software in accordance with applicable law.
+
+The termination does not affect any rights and remedies of the copyright holder in relation to any violations that occurred before the termination.
+
+8. DISCLAIMER OF WARRANTIES
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE" AND WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER HEREBY DISCLAIMS ALL WARRANTIES INCLUDING BUT NOT LIMITED TO:
+
+MERCHANTABILITY;
+FITNESS FOR A PARTICULAR PURPOSE;
+INFRINGEMENT.
+SOFTWARE RELIABILITY, AVAILABILITY OR ACCURACY;
+UNINTERRUPTED OR ERROR-FREE OPERATION.
+
+THE COPYRIGHT HOLDER MAKES NO GUARANTEES REGARDING THE DEFICIENCIES, ERRORS, DEFECTS, OR INTERRUPTIONS FREE OF THE SOFTWARE.
+
+9. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER WILL BE IN NO WAY LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING FROM OR RELATING TO INSTALLATION, USE, OR ACCESS TO THE SOFTWARE.
+
+THEREIN, BUT WITHOUT LIMITATION, ANY DAMAGE FROM LOSS OF DATA, LOSS OF PROFITS, BUSINESS INTERRUPTION OR OTHER LOSSES RESULTING FROM THE USE OR INABILITY TO USE THE SOFTWARE.
+
+THIS AGREEMENT DOES NOT EXCLUDE LIABILITY FOR THAT WHICH CANNOT LAWFULLY BE EXCLUDED.
+
+10. CHANGES TO THIS AGREEMENT
+
+The copyright holder reserves the right to amend or modify this Agreement from time to time.
+
+Amendments may be issued in conjunction with official releases of the software or via Personal AI’s official distribution channels.
+
+Any further use of the software after the date of an amendment to the Agreement signifies the user’s consent to the amended terms to the maximum extent permitted by the law.
+
+11. GOVERNING LAW
+
+This Agreement shall be construed and governed according to the applicable laws of the territory where the copyright holder conducts its business operations without applying conflict-of-law principles.
+
+Disputes arising out of this Agreement shall be settled by the competent courts of jurisdiction according to the applicable law.
+
+12. ENTIRE AGREEMENT
+
+This Agreement represents the terms for the use of Personal AI unless there is a separate written agreement signed or otherwise authorized by the copyright holder.
+
+In the event any clause of this Agreement is found unenforceable, the remaining clauses will remain in full force and effect according to the law.
+
+ALL RIGHTS RESERVED.
+
+Personal AI
+
+© Copyright (c) 2026 Personal AI.
+
+Any reproduction or alteration of this Software without prior written consent of the copyright owner is strictly forbidden.

@@ -1,14 +1,14 @@
 {
   "name": "personal-ai-desktop",
   "version": "2.4.6",
-  "description": "A private personal AI desktop assistant",
+  "description": "A Public personal AI desktop assistant",
   "repository": {
     "type": "git",
     "url": "https://github.com/Aidenthebest6789/personal-ai-desktop-starter.git"
   },
   "main": "src/main.js",
-  "author": "Private",
-  "license": "UNLICENSED",
+  "author": "Public",
+  "license": "License is listed in the LICENSE file",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win nsis",
@@ -55,6 +55,7 @@
       "perMachine": false,
       "allowElevation": false,
       "license": null,
+      "include": "build/installer.nsh",
       "installerIcon": "src/assets/personal-ai-app-icon.ico",
       "installerHeaderIcon": "src/assets/personal-ai-app-icon.ico",
       "uninstallerIcon": "src/assets/personal-ai-app-icon.ico",

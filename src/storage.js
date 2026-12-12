@@ -29,7 +29,7 @@ const { PROVIDERS, getProvider, normalizeBaseUrl, cleanApiKey } = require("./pro
    2. Constants
    ------------------------------------------------------------------------ */
 
-const DEFAULT_MODEL = "llama-3.1-8b-instant";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const BASE_URL = "https://api.groq.com/openai/v1";
 
 const THEME_MODES = new Set(["dark", "light", "system"]);
@@ -54,6 +54,8 @@ const PIN_ITERATIONS = 310000;
 // still accepted so existing settings and the current settings page keep working. "custom" is
 // also accepted for backward compatibility (saved before the Custom provider was removed).
 const PROVIDER_IDS = [...PROVIDERS.map(provider => provider.id), "openai-compatible", "custom"];
+const FREE_PROVIDER_IDS = new Set(PROVIDERS.filter(p => !p.paidModels?.length).map(p => p.id));
+const PAID_PROVIDER_IDS = new Set(PROVIDERS.filter(p => p.paidModels?.length).map(p => p.id));
 
 // API keys are stored one per provider, under these names.
 const KEY_SLOTS = new Set([...PROVIDERS.map(provider => provider.id), "custom"]);
@@ -109,7 +111,9 @@ const ENUM_PREFERENCES = {
   historyRetention: { allowed: HISTORY_RETENTION_PERIODS, fallback: "off" },
   accentColor: { allowed: ACCENT_COLORS, fallback: "rose" },
   provider: { allowed: new Set(PROVIDER_IDS), fallback: "groq" },
-  fallbackProvider: { allowed: new Set(["", ...PROVIDER_IDS]), fallback: "" }
+  fallbackProvider: { allowed: new Set(["", ...PROVIDER_IDS]), fallback: "" },
+  freeProvider: { allowed: new Set(["", "groq", ...FREE_PROVIDER_IDS]), fallback: "groq" },
+  paidProvider: { allowed: new Set(["", "anthropic", ...PAID_PROVIDER_IDS]), fallback: "anthropic" }
 };
 
 // Error messages shown when an incoming (to-be-saved) enum value is invalid.
@@ -120,7 +124,9 @@ const ENUM_SAVE_ERRORS = {
   historyRetention: "Chat history retention must be off, 7, 30, 90, or 365 days.",
   accentColor: "The selected accent color is not supported.",
   provider: "The selected AI provider is not supported.",
-  fallbackProvider: "The selected fallback provider is not supported."
+  fallbackProvider: "The selected fallback provider is not supported.",
+  freeProvider: "The selected free AI provider is not supported.",
+  paidProvider: "The selected paid AI provider is not supported."
 };
 
 // The settings page may show providers as display text; storage keeps them as ids.
@@ -509,6 +515,8 @@ function createStorage({
     return {
       apiKey,
       model: typeof raw.model === "string" && raw.model.trim() ? raw.model : DEFAULT_MODEL,
+      freeModel: typeof raw.freeModel === "string" && raw.freeModel.trim() ? raw.freeModel : DEFAULT_MODEL,
+      paidModel: typeof raw.paidModel === "string" && raw.paidModel.trim() ? raw.paidModel : DEFAULT_MODEL,
       baseUrl: typeof raw.baseUrl === "string" && raw.baseUrl.trim() ? raw.baseUrl.trim() : BASE_URL,
       ...booleans,
       ...enums,
@@ -605,10 +613,21 @@ function createStorage({
       checkBaseUrlChange(settings.fallbackBaseUrl, current.fallbackBaseUrl, "The fallback base URL");
 
       const booleanDefaults = getBooleanDefaults(getShortcutDefaults());
+
+      // Migrate from old model field if new fields not provided
+      // Default: incoming model goes to freeModel (Groq is default free provider)
+      // paidModel defaults to DEFAULT_MODEL unless explicitly provided
+      const incomingFreeModel = typeof settings.freeModel === "string" && settings.freeModel.trim() ? settings.freeModel.trim() : null;
+      const incomingPaidModel = typeof settings.paidModel === "string" && settings.paidModel.trim() ? settings.paidModel.trim() : null;
+      const incomingModel = typeof settings.model === "string" && settings.model.trim() ? settings.model.trim() : null;
+
+      const freeModel = incomingFreeModel ?? incomingModel ?? DEFAULT_MODEL;
+      const paidModel = incomingPaidModel ?? DEFAULT_MODEL;
+
       const next = {
-        model: typeof settings.model === "string" && settings.model.trim()
-          ? settings.model.trim()
-          : DEFAULT_MODEL,
+        model: freeModel,
+        freeModel,
+        paidModel,
         baseUrl: typeof settings.baseUrl === "string" && settings.baseUrl.trim()
           ? settings.baseUrl.trim()
           : BASE_URL,

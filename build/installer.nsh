@@ -125,7 +125,60 @@
   Var PersonalAiFeedbackPayload
   Var PersonalAiFeedbackPayloadFile
 
+  ; Uninstall choice variables
+  Var PersonalAiUninstallDialog
+  Var PersonalAiUninstallChoice
+  Var PersonalAiUninstallRadioRepair
+  Var PersonalAiUninstallRadioUninstall
+
   !macro customUnWelcomePage
+    UninstPage custom un.PersonalAiUninstallChoicePageCreate un.PersonalAiUninstallChoicePageLeave
+  !macroend
+
+  Function un.PersonalAiUninstallChoicePageCreate
+    nsDialogs::Create 1018
+    Pop $PersonalAiUninstallDialog
+
+    ${NSD_CreateLabel} 0u 0u 300u 20u "Personal AI - Uninstall or Repair"
+    Pop $0
+
+    ${NSD_CreateLabel} 0u 22u 300u 18u "What would you like to do?"
+    Pop $0
+
+    ${NSD_CreateRadioButton} 10u 42u 290u 16u "Repair - Reinstall latest version (keeps settings & data)"
+    Pop $PersonalAiUninstallRadioRepair
+
+    ${NSD_CreateRadioButton} 10u 60u 290u 16u "Uninstall - Remove Personal AI completely"
+    Pop $PersonalAiUninstallRadioUninstall
+
+    SendMessage $PersonalAiUninstallRadioUninstall ${BM_SETCHECK} ${BST_CHECKED} 0
+
+    ${NSD_CreateLabel} 0u 85u 300u 40u "Repair will download and install the latest version over your current installation. Your settings, API keys, and chat history will be preserved."
+    Pop $0
+
+    ${NSD_CreateLabel} 0u 130u 300u 40u "Uninstall will remove Personal AI from your PC. You can optionally provide feedback about why you are leaving."
+    Pop $0
+
+    nsDialogs::Show
+  FunctionEnd
+
+  Function un.PersonalAiUninstallChoicePageLeave
+    SendMessage $PersonalAiUninstallRadioRepair ${BM_GETCHECK} 0 0 $0
+    ${if} $0 == ${BST_CHECKED}
+      StrCpy $PersonalAiUninstallChoice "repair"
+    ${else}
+      StrCpy $PersonalAiUninstallChoice "uninstall"
+    ${endif}
+
+    ${if} $PersonalAiUninstallChoice == "repair"
+      ; Launch the installer to repair/update
+      ; The installer will handle updating to the latest version
+      ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Start-Process -FilePath \"$EXEPATH\" -ArgumentList \"/S\" -Verb RunAs"'
+      Quit
+    ${endif}
+  FunctionEnd
+
+  !macro customUnFeedbackPage
     UninstPage custom un.PersonalAiFeedbackPageCreate un.PersonalAiFeedbackPageLeave
   !macroend
 

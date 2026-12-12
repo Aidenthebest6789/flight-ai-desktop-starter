@@ -70,7 +70,7 @@ traceStartup("modules loaded");
 const APP_DISPLAY_NAME = "Personal AI";
 
 const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-const DEFAULT_MODEL = "llama-3.1-8b-instant";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 // The window is shown on first paint, or after this long if the first paint is slow.
 const SHOW_WINDOW_FALLBACK_MS = 400;
@@ -158,21 +158,33 @@ function getProviderEndpoint(providerId, baseUrl) {
 }
 
 function buildChatClient(settings) {
-  const primaryName = settings.provider || "groq";
+  // New settings structure: freeProvider/freeModel, paidProvider/paidModel
+  // Fall back to old structure (provider/model) for backwards compatibility
+  const primaryName = settings.freeProvider || settings.paidProvider || settings.provider || "groq";
+  const primaryModel = settings.freeModel || settings.paidModel || settings.model || DEFAULT_MODEL;
+  const primaryBaseUrl = settings.baseUrl || "";
+  
   const fallback = settings.fallbackProvider;
+  const fallbackModel = settings.fallbackModel || primaryModel;
+  const fallbackBaseUrl = settings.fallbackBaseUrl || "";
+  
   const providers = [];
   try {
+    const primaryProvider = getProvider(primaryName);
+    const resolvedPrimaryModel = resolveModel(primaryName, primaryModel);
     providers.push({
       name: providerDisplayName(primaryName),
-      endpoint: getProviderEndpoint(primaryName, settings.baseUrl),
-      defaultModel: settings.model || DEFAULT_MODEL,
+      endpoint: getProviderEndpoint(primaryName, primaryBaseUrl),
+      defaultModel: resolvedPrimaryModel,
       isFallback: false
     });
     if (fallback && fallback !== primaryName) {
+      const fallbackProvider = getProvider(fallback);
+      const resolvedFallbackModel = resolveModel(fallback, fallbackModel);
       providers.push({
         name: providerDisplayName(fallback),
-        endpoint: getProviderEndpoint(fallback, settings.fallbackBaseUrl),
-        defaultModel: settings.fallbackModel || settings.model || DEFAULT_MODEL,
+        endpoint: getProviderEndpoint(fallback, fallbackBaseUrl),
+        defaultModel: resolvedFallbackModel,
         isFallback: true
       });
     }
@@ -914,6 +926,12 @@ function registerAppIpc() {
       models: provider.models,
       baseUrl: provider.baseUrl
     };
+  });
+
+  handleIpc("providers:list", async () => {
+    requireUnlockedApp();
+    const { listProviders } = require("./providers");
+    return listProviders();
   });
 }
 

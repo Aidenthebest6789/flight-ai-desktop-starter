@@ -56,6 +56,8 @@ test("settings and encrypted API key survive a new storage instance", async t =>
   assert.deepEqual(await reopened.readSettings(), {
     apiKey: "secret-key",
     model: "vendor/model",
+    freeModel: "vendor/model",
+    paidModel: DEFAULT_MODEL,
     baseUrl: "https://api.groq.com/openai/v1",
     autoRelaunchAfterUpdate: true,
     familyFriendlyMode: true,
@@ -82,6 +84,8 @@ test("settings and encrypted API key survive a new storage instance", async t =>
     accentColor: "rose",
     provider: "groq",
     fallbackProvider: "",
+    freeProvider: "groq",
+    paidProvider: "anthropic",
     fallbackBaseUrl: "",
     fallbackModel: "",
     theme: "dark"
@@ -96,6 +100,8 @@ test("blank key preserves the existing encrypted key while updating the model", 
   assert.deepEqual(await storage.readSettings(), {
     apiKey: "secret-key",
     model: "vendor/second",
+    freeModel: "vendor/second",
+    paidModel: DEFAULT_MODEL,
     baseUrl: "https://api.groq.com/openai/v1",
     autoRelaunchAfterUpdate: true,
     familyFriendlyMode: true,
@@ -122,6 +128,8 @@ test("blank key preserves the existing encrypted key while updating the model", 
     accentColor: "rose",
     provider: "groq",
     fallbackProvider: "",
+    freeProvider: "groq",
+    paidProvider: "anthropic",
     fallbackBaseUrl: "",
     fallbackModel: "",
     theme: "dark"
@@ -137,6 +145,8 @@ test("overlapping settings saves preserve a newly saved key", async t => {
   assert.deepEqual(await storage.readSettings(), {
     apiKey: "secret-key",
     model: "vendor/second",
+    freeModel: "vendor/second",
+    paidModel: DEFAULT_MODEL,
     baseUrl: "https://api.groq.com/openai/v1",
     autoRelaunchAfterUpdate: true,
     familyFriendlyMode: true,
@@ -163,6 +173,8 @@ test("overlapping settings saves preserve a newly saved key", async t => {
     accentColor: "rose",
     provider: "groq",
     fallbackProvider: "",
+    freeProvider: "groq",
+    paidProvider: "anthropic",
     fallbackBaseUrl: "",
     fallbackModel: "",
     theme: "dark"
