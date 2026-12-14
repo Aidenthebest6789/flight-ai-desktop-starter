@@ -74,7 +74,7 @@
 
     SendMessage $PersonalAiDesktopCheckbox ${BM_GETCHECK} 0 0 $PersonalAiDesktopState
     ${if} $PersonalAiDesktopState == ${BST_CHECKED}
-      CreateShortCut "$PersonalAiDesktopLink" "$INSTDIR\${PRODUCT_FILENAME}.exe" "" "$INSTDIR\resources\personal-ai-app-icon-v2.ico" 0 "" "" "${APP_DESCRIPTION}"
+      CreateShortCut "$PersonalAiDesktopLink" "$INSTDIR\${PRODUCT_FILENAME}.exe" "" "$INSTDIR\resources\flight-ai-icon.ico" 0 "" "" "${APP_DESCRIPTION}"
     ${else}
       Delete "$PersonalAiDesktopLink"
     ${endif}
@@ -89,7 +89,7 @@
       !ifdef MENU_FILENAME
         CreateDirectory "$SMPROGRAMS\${MENU_FILENAME}"
       !endif
-      CreateShortCut "$PersonalAiStartMenuLink" "$INSTDIR\${PRODUCT_FILENAME}.exe" "" "$INSTDIR\resources\personal-ai-app-icon-v2.ico" 0 "" "" "${APP_DESCRIPTION}"
+      CreateShortCut "$PersonalAiStartMenuLink" "$INSTDIR\${PRODUCT_FILENAME}.exe" "" "$INSTDIR\resources\flight-ai-icon.ico" 0 "" "" "${APP_DESCRIPTION}"
     ${else}
       Delete "$PersonalAiStartMenuLink"
       !ifdef MENU_FILENAME
@@ -100,9 +100,9 @@
 
   !macro customFinishPage
     !define MUI_FINISHPAGE_TITLE "Setup complete"
-    !define MUI_FINISHPAGE_TEXT "Personal AI is ready to use."
+    !define MUI_FINISHPAGE_TEXT "Flight AI is ready to use."
     !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-    !define MUI_FINISHPAGE_RUN_TEXT "Launch Personal AI"
+    !define MUI_FINISHPAGE_RUN_TEXT "Launch Flight AI"
     !define MUI_PAGE_CUSTOMFUNCTION_SHOW "PersonalAiFinishPageShow"
     !define MUI_PAGE_CUSTOMFUNCTION_LEAVE "PersonalAiFinishPageLeave"
     !insertmacro MUI_PAGE_FINISH
@@ -133,13 +133,14 @@
 
   !macro customUnWelcomePage
     UninstPage custom un.PersonalAiUninstallChoicePageCreate un.PersonalAiUninstallChoicePageLeave
+    UninstPage custom un.PersonalAiFeedbackPageCreate un.PersonalAiFeedbackPageLeave
   !macroend
 
   Function un.PersonalAiUninstallChoicePageCreate
     nsDialogs::Create 1018
     Pop $PersonalAiUninstallDialog
 
-    ${NSD_CreateLabel} 0u 0u 300u 20u "Personal AI - Uninstall or Repair"
+    ${NSD_CreateLabel} 0u 0u 300u 20u "Flight AI - Uninstall or Repair"
     Pop $0
 
     ${NSD_CreateLabel} 0u 22u 300u 18u "What would you like to do?"
@@ -148,7 +149,7 @@
     ${NSD_CreateRadioButton} 10u 42u 290u 16u "Repair - Reinstall latest version (keeps settings & data)"
     Pop $PersonalAiUninstallRadioRepair
 
-    ${NSD_CreateRadioButton} 10u 60u 290u 16u "Uninstall - Remove Personal AI completely"
+    ${NSD_CreateRadioButton} 10u 60u 290u 16u "Uninstall - Remove Flight AI completely"
     Pop $PersonalAiUninstallRadioUninstall
 
     SendMessage $PersonalAiUninstallRadioUninstall ${BM_SETCHECK} ${BST_CHECKED} 0
@@ -156,7 +157,7 @@
     ${NSD_CreateLabel} 0u 85u 300u 40u "Repair will download and install the latest version over your current installation. Your settings, API keys, and chat history will be preserved."
     Pop $0
 
-    ${NSD_CreateLabel} 0u 130u 300u 40u "Uninstall will remove Personal AI from your PC. You can optionally provide feedback about why you are leaving."
+    ${NSD_CreateLabel} 0u 130u 300u 40u "Uninstall will remove Flight AI from your PC. You can optionally provide feedback about why you are leaving."
     Pop $0
 
     nsDialogs::Show
@@ -266,8 +267,8 @@
       ${UnStrRep} $0 $1 "$\r" " "
       ${UnStrRep} $1 $0 "$\n" " "
       ${UnStrRep} $0 $1 "$\t" " "
-      StrCpy $PersonalAiFeedbackPayloadFile "$PLUGINSDIR\personal-ai-feedback.json"
-      StrCpy $PersonalAiFeedbackPayload '{"username":"Personal AI","allowed_mentions":{"parse":[]},"embeds":[{"title":"Personal AI uninstall feedback","color":3447003,"fields":[{"name":"Reason","value":"$PersonalAiFeedbackReason","inline":false},{"name":"Optional feedback","value":"$0","inline":false}],"footer":{"text":"Personal AI ${VERSION}"}}]}'
+      StrCpy $PersonalAiFeedbackPayloadFile "$PLUGINSDIR\flight-ai-feedback.json"
+      StrCpy $PersonalAiFeedbackPayload '{"username":"Flight AI","allowed_mentions":{"parse":[]},"embeds":[{"title":"Flight AI uninstall feedback","color":3447003,"fields":[{"name":"Reason","value":"$PersonalAiFeedbackReason","inline":false},{"name":"Optional feedback","value":"$0","inline":false}],"footer":{"text":"Flight AI ${VERSION}"}}]}'
 
       FileOpen $1 "$PersonalAiFeedbackPayloadFile" w
       FileWrite $1 $PersonalAiFeedbackPayload

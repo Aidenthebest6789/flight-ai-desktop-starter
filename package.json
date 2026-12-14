@@ -1,7 +1,7 @@
 {
-  "name": "personal-ai-desktop",
-  "version": "2.4.6",
-  "description": "A Public personal AI desktop assistant",
+  "name": "flight-ai-desktop",
+  "version": "2.4.7",
+  "description": "Flight AI desktop assistant",
   "repository": {
     "type": "git",
     "url": "https://github.com/Aidenthebest6789/personal-ai-desktop-starter.git"
@@ -20,12 +20,12 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "local.personalaidesktop",
-    "productName": "Personal AI",
+    "appId": "local.flightaidesktop",
+    "productName": "Flight AI",
     "extraResources": [
       {
-        "from": "src/assets/personal-ai-app-icon.ico",
-        "to": "personal-ai-app-icon-v2.ico"
+        "from": "src/assets/flight-ai-icon.ico",
+        "to": "flight-ai-icon.ico"
       }
     ],
     "directories": {
@@ -39,14 +39,15 @@
       "target": [
         "nsis"
       ],
-      "icon": "src/assets/personal-ai-app-icon.ico",
-      "artifactName": "Personal-AI-App-Setup.${ext}"
+      "executableName": "Flight AI",
+      "icon": "src/assets/flight-ai-icon.ico",
+      "artifactName": "Flight-AI-Setup.${ext}"
     },
     "publish": [
       {
         "provider": "github",
         "owner": "Aidenthebest6789",
-        "repo": "personal-ai-desktop-starter",
+        "repo": "flight-ai-desktop-starter",
         "releaseType": "release"
       }
     ],
@@ -56,11 +57,11 @@
       "allowElevation": false,
       "license": null,
       "include": "build/installer.nsh",
-      "installerIcon": "src/assets/personal-ai-app-icon.ico",
-      "installerHeaderIcon": "src/assets/personal-ai-app-icon.ico",
-      "uninstallerIcon": "src/assets/personal-ai-app-icon.ico",
-      "uninstallerSidebar": "src/assets/personal-ai-uninstaller-sidebar.bmp",
-      "uninstallDisplayName": "Personal AI",
+      "installerIcon": "src/assets/flight-ai-icon.ico",
+      "installerHeaderIcon": "src/assets/flight-ai-icon.ico",
+      "uninstallerIcon": "src/assets/flight-ai-icon.ico",
+      "uninstallerSidebar": "src/assets/flight-ai-uninstaller-sidebar.bmp",
+      "uninstallDisplayName": "Flight AI",
       "runAfterFinish": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,

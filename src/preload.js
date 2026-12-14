@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Personal AI - Preload script
+   Flight AI - Preload script
    --------------------------------------------------------------------------
    Exposes a small, explicit API to the renderer as `window.personalAI`.
    The renderer never touches ipcRenderer directly: every call goes through
    one of the named channels below.
    ========================================================================== */
 
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webFrame } = require("electron");
 
 /* ------------------------------------------------------------------------
    IPC channels (must match the handlers registered in main.js)
@@ -16,7 +16,8 @@ const CHANNELS = Object.freeze({
   app: {
     version: "app:version",
     lockState: "app:lock-state",
-    unlock: "app:unlock"
+    unlock: "app:unlock",
+    checkInternet: "app:check-internet"
   },
   settings: {
     get: "settings:get",
@@ -90,6 +91,7 @@ const personalAI = {
   getAppVersion: () => invoke(CHANNELS.app.version),
   getAppLockState: () => invoke(CHANNELS.app.lockState),
   unlockApp: pin => invoke(CHANNELS.app.unlock, pin),
+  checkInternet: () => invoke(CHANNELS.app.checkInternet),
 
   // ---- Settings -----------------------------------------------------------
   getSettings: () => invoke(CHANNELS.settings.get),
@@ -123,7 +125,12 @@ const personalAI = {
 
   // ---- Local data ---------------------------------------------------------
   getStoredDataInfo: () => invoke(CHANNELS.data.info),
-  openStoredDataFolder: () => invoke(CHANNELS.data.open)
+  openStoredDataFolder: () => invoke(CHANNELS.data.open),
+
+  // ---- Zoom ---------------------------------------------------------------
+  getZoomFactor: () => webFrame.getZoomFactor(),
+  setZoomFactor: factor => webFrame.setZoomFactor(factor),
+  resetZoom: () => webFrame.setZoomFactor(1.0)
 };
 
 contextBridge.exposeInMainWorld("personalAI", Object.freeze(personalAI));

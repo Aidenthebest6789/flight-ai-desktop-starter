@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Personal AI - Local storage
+   Flight AI - Local storage
    --------------------------------------------------------------------------
    1. Imports
    2. Constants
@@ -837,7 +837,7 @@ function createStorage({
     if (result.status === "failed") {
       return {
         type: "failure",
-        title: "Personal AI failed to update",
+        title: "Flight AI failed to update",
         message: result.reason || `The update to version ${result.targetVersion} failed.`
       };
     }
@@ -845,15 +845,15 @@ function createStorage({
     if (currentVersion === result.targetVersion) {
       return {
         type: "success",
-        title: "Personal AI has officially updated!",
+        title: "Flight AI has officially updated!",
         message: `You are now running version ${currentVersion}.`
       };
     }
 
     return {
       type: "failure",
-      title: "Personal AI failed to update",
-      message: `The update to version ${result.targetVersion} did not finish. Personal AI is still on version ${currentVersion}.`
+      title: "Flight AI failed to update",
+      message: `The update to version ${result.targetVersion} did not finish. Flight AI is still on version ${currentVersion}.`
     };
   }
 

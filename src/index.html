@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>Personal AI</title>
+  <title>Flight AI</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <div id="appLockScreen" class="app-lock-screen hidden">
     <form id="appUnlockForm" class="app-lock-card" role="dialog" aria-modal="true" aria-labelledby="appUnlockTitle">
       <div class="welcome-mark" aria-hidden="true">✦</div>
-      <h1 id="appUnlockTitle" data-i18n="unlockTitle">Unlock Personal AI</h1>
+      <h1 id="appUnlockTitle" data-i18n="unlockTitle">Unlock Flight AI</h1>
       <p data-i18n="unlockDescription">Enter your app PIN to continue.</p>
       <label for="appUnlockPin" data-i18n="appPin">App PIN</label>
       <input id="appUnlockPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="current-password" aria-describedby="appUnlockError" required>
@@ -35,7 +35,8 @@
     <aside class="sidebar" aria-label="Sidebar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">✦</div>
-        <div><b>Personal AI</b><small>Your private assistant</small></div>
+        <div><b>Flight AI</b><small>Your private assistant</small></div>
+        <span id="betaBadge" class="beta-badge in-sidebar">Beta</span>
       </div>
 
       <button id="newChat" class="new-chat" type="button">＋ <span data-i18n="newChat">New chat</span></button>
@@ -87,7 +88,7 @@
 
         <div class="composer-wrap">
           <form id="chatForm" class="composer">
-            <textarea id="prompt" rows="1" placeholder="Message Personal AI…" data-i18n-placeholder="messagePlaceholder" aria-label="Message Personal AI" aria-describedby="composerHint" autocomplete="off" spellcheck="true"></textarea>
+            <textarea id="prompt" rows="1" placeholder="Message Flight AI…" data-i18n-placeholder="messagePlaceholder" aria-label="Message Flight AI" aria-describedby="composerHint" autocomplete="off" spellcheck="true"></textarea>
             <div class="composer-footer">
               <span class="composer-warning" data-i18n="aiMistakes">AI can make mistakes. Check important information.</span>
               <span class="composer-hint" data-i18n="composerHint">Enter to send · Shift + Enter for a new line</span>
@@ -102,7 +103,7 @@
         <div class="plugins-intro">
           <span class="eyebrow" data-i18n="pluginMarketplace">PLUGIN MARKETPLACE</span>
           <h2 id="pluginsPageTitle" data-i18n="plugins">Plugins</h2>
-          <p data-i18n="pluginsDescription">Extend Personal AI with features the assistant can use automatically.</p>
+          <p data-i18n="pluginsDescription">Extend Flight AI with features the assistant can use automatically.</p>
         </div>
 
         <article class="plugin-card" aria-labelledby="duckDuckGoPluginTitle">
@@ -116,7 +117,7 @@
               <p data-i18n="duckDuckGoDescription">Search the web, retrieve pages, extract useful information, and give the assistant source links.</p>
             </div>
           </div>
-          <p class="plugin-details" data-i18n="duckDuckGoDetails">When enabled, the assistant can decide when web research will help. Search terms are sent to DuckDuckGo. Requires Astral uv (which provides uvx); Personal AI starts and stops uvx duckduckgo-mcp-server with this setting. Disabling it leaves uv's shared package cache intact.</p>
+          <p class="plugin-details" data-i18n="duckDuckGoDetails">When enabled, the assistant can decide when web research will help. Search terms are sent to DuckDuckGo. Requires Astral uv (which provides uvx); Flight AI starts and stops uvx duckduckgo-mcp-server with this setting. Disabling it leaves uv's shared package cache intact.</p>
           <ul class="plugin-features">
             <li data-i18n="duckDuckGoFeatureSearch">Search DuckDuckGo for current information.</li>
             <li data-i18n="duckDuckGoFeaturePages">Retrieve public result pages and extract readable text.</li>
@@ -152,7 +153,7 @@
   <div id="settingsModal" class="modal hidden">
     <div class="modal-card settings-window" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head">
-        <div><span class="eyebrow">PERSONAL AI</span><h2 id="settingsTitle" data-i18n="settings">Settings</h2></div>
+        <div><span class="eyebrow">Flight AI</span><h2 id="settingsTitle" data-i18n="settings">Settings</h2></div>
         <button id="closeSettings" class="icon-button" type="button" aria-label="Close settings" title="Close">×</button>
       </div>
 
@@ -163,7 +164,7 @@
           <button id="appearanceSettingsTab" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="appearanceSettingsPanel" tabindex="-1" data-i18n="appearanceTab">Appearance</button>
           <button id="privacySettingsTab" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="privacySettingsPanel" tabindex="-1" data-i18n="privacySecurity">Privacy &amp; security</button>
           <button id="updateLogSettingsTab" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="updateLogSettingsPanel" tabindex="-1" data-i18n="updateLog">Update Log</button>
-          <button id="aboutSettingsTab" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="aboutSettingsPanel" tabindex="-1" data-i18n="about">About Personal AI</button>
+          <button id="aboutSettingsTab" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="aboutSettingsPanel" tabindex="-1" data-i18n="about">About Flight AI</button>
         </nav>
 
         <div class="settings-content">
@@ -172,12 +173,12 @@
           <section id="generalSettingsPanel" class="settings-panel" role="tabpanel" aria-labelledby="generalSettingsTab" tabindex="0">
             <span class="eyebrow">APP PREFERENCES</span>
             <h3 data-i18n="general">General</h3>
-            <p class="modal-description" data-i18n="generalDescription">Choose how Personal AI starts and behaves on this PC.</p>
+            <p class="modal-description" data-i18n="generalDescription">Choose how Flight AI starts and behaves on this PC.</p>
 
             <div class="preference-card">
               <div>
                 <label for="launchOnStartup" data-i18n="launchOnStartup">Launch on startup</label>
-                <p data-i18n="launchOnStartupDescription">Automatically open Personal AI when Windows starts.</p>
+                <p data-i18n="launchOnStartupDescription">Automatically open Flight AI when Windows starts.</p>
               </div>
               <input id="launchOnStartup" type="checkbox" role="switch">
             </div>
@@ -202,7 +203,7 @@
             <div class="preference-card">
               <div>
                 <label for="autoCheckForUpdates" data-i18n="autoUpdates">Check for updates automatically</label>
-                <p data-i18n="autoUpdatesDescription">Check for new versions when Personal AI opens.</p>
+                <p data-i18n="autoUpdatesDescription">Check for new versions when Flight AI opens.</p>
               </div>
               <input id="autoCheckForUpdates" type="checkbox" role="switch" checked>
             </div>
@@ -218,7 +219,7 @@
             <div class="preference-card">
               <div>
                 <label for="createDesktopShortcut" data-i18n="desktopShortcut">Create a desktop shortcut</label>
-                <p data-i18n="desktopShortcutDescription">Add or remove the Personal AI shortcut on your desktop.</p>
+                <p data-i18n="desktopShortcutDescription">Add or remove the Flight AI shortcut on your desktop.</p>
               </div>
               <input id="createDesktopShortcut" type="checkbox" role="switch" checked>
             </div>
@@ -226,7 +227,7 @@
             <div class="preference-card">
               <div>
                 <label for="createStartMenuShortcut" data-i18n="startMenuShortcut">Create a Start menu shortcut</label>
-                <p data-i18n="startMenuShortcutDescription">Add or remove Personal AI in the Start menu.</p>
+                <p data-i18n="startMenuShortcutDescription">Add or remove Flight AI in the Start menu.</p>
               </div>
               <input id="createStartMenuShortcut" type="checkbox" role="switch" checked>
             </div>
@@ -235,7 +236,7 @@
               <div>
                 <label for="useHardwareAcceleration" data-i18n="hardwareAcceleration">Use hardware acceleration</label>
                 <p data-i18n="hardwareAccelerationDescription">Turn off to test software rendering if the interface stutters; restart required.</p>
-                <p id="graphicsRestartNotice" class="restart-notice" role="status" hidden data-i18n="graphicsRestart">Restart Personal AI to apply this graphics setting.</p>
+                <p id="graphicsRestartNotice" class="restart-notice" role="status" hidden data-i18n="graphicsRestart">Restart Flight AI to apply this graphics setting.</p>
               </div>
               <input id="useHardwareAcceleration" type="checkbox" role="switch" checked>
             </div>
@@ -346,12 +347,12 @@
           <section id="appearanceSettingsPanel" class="settings-panel" role="tabpanel" aria-labelledby="appearanceSettingsTab" tabindex="0" hidden>
             <span class="eyebrow">PREFERENCES</span>
             <h3 data-i18n="appearanceTab">Appearance</h3>
-            <p class="modal-description" data-i18n="configurationDescription">Customize how Personal AI looks and behaves on this PC.</p>
+            <p class="modal-description" data-i18n="configurationDescription">Customize how Flight AI looks and behaves on this PC.</p>
 
             <div class="preference-card theme-preference">
               <div>
                 <label for="themeMode" data-i18n="theme">Theme</label>
-                <p data-i18n="appearanceDescription">Choose the color theme used throughout Personal AI.</p>
+                <p data-i18n="appearanceDescription">Choose the color theme used throughout Flight AI.</p>
               </div>
               <select id="themeMode">
                 <option value="system" data-i18n="system">System</option>
@@ -363,7 +364,7 @@
             <div class="preference-card">
               <div>
                 <label for="accentColor" data-i18n="accentColor">Accent color</label>
-                <p data-i18n="accentColorDescription">Choose the highlight color used throughout Personal AI.</p>
+                <p data-i18n="accentColorDescription">Choose the highlight color used throughout Flight AI.</p>
               </div>
               <select id="accentColor">
                 <option value="rose" data-i18n="rose">Rose</option>
@@ -408,7 +409,7 @@
             <div class="preference-card">
               <div>
                 <label for="autoRelaunchAfterUpdate" data-i18n="relaunchAfterUpdate">Relaunch after updating</label>
-                <p data-i18n="relaunchAfterUpdateDescription">Automatically reopen Personal AI when the update finishes. On by default.</p>
+                <p data-i18n="relaunchAfterUpdateDescription">Automatically reopen Flight AI when the update finishes. On by default.</p>
               </div>
               <input id="autoRelaunchAfterUpdate" type="checkbox" role="switch" checked>
             </div>
@@ -453,16 +454,16 @@
             <div class="preference-card">
               <div>
                 <label for="allowDiagnosticData" data-i18n="diagnosticData">Allow diagnostic data</label>
-                <p data-i18n="diagnosticDataUnavailable">External diagnostic sharing is not configured. Personal AI currently sends no crash or performance telemetry.</p>
+                <p data-i18n="diagnosticDataUnavailable">External diagnostic sharing is not configured. Flight AI currently sends no crash or performance telemetry.</p>
               </div>
               <input id="allowDiagnosticData" type="checkbox" role="switch" disabled aria-describedby="diagnosticDataNote">
             </div>
-            <p id="diagnosticDataNote" class="field-help" data-i18n="diagnosticDataUnavailable">External diagnostic sharing is not configured. Personal AI currently sends no crash or performance telemetry.</p>
+            <p id="diagnosticDataNote" class="field-help" data-i18n="diagnosticDataUnavailable">External diagnostic sharing is not configured. Flight AI currently sends no crash or performance telemetry.</p>
 
             <div class="preference-card">
               <div>
                 <label for="appLockEnabled" data-i18n="appLock">App lock</label>
-                <p data-i18n="appLockDescription">Require a 4–6 digit PIN to unlock Personal AI when it starts.</p>
+                <p data-i18n="appLockDescription">Require a 4–6 digit PIN to unlock Flight AI when it starts.</p>
               </div>
               <input id="appLockEnabled" type="checkbox" role="switch">
             </div>
@@ -495,14 +496,22 @@
           <section id="updateLogSettingsPanel" class="settings-panel" role="tabpanel" aria-labelledby="updateLogSettingsTab" tabindex="0" hidden>
             <span class="eyebrow">UPDATES</span>
             <h3 data-i18n="updateLog">Update Log</h3>
-            <p class="modal-description" data-i18n="updateLogDescription">Recent changes to Personal AI, newest first.</p>
+            <p class="modal-description" data-i18n="updateLogDescription">Recent changes to Flight AI, newest first.</p>
             <div id="updateLogList" class="update-log-list"></div>
           </section>
 
           <!-- -------------------------------- About -------------------------- -->
           <section id="aboutSettingsPanel" class="settings-panel" role="tabpanel" aria-labelledby="aboutSettingsTab" tabindex="0" hidden>
             <span class="eyebrow">APP INFORMATION</span>
-            <h3>About Personal AI</h3>
+            <h3>About Flight AI</h3>
+
+            <div class="preference-card beta-notice">
+              <div>
+                <strong>Beta Release</strong>
+                <p>Flight AI is currently in beta. Features may change, bugs may exist, and data formats may not be backward compatible between updates.</p>
+              </div>
+              <span class="beta-badge">Beta</span>
+            </div>
 
             <div class="version-card">
               <div><span class="field-help">Installed version</span><strong id="currentVersion">Checking…</strong></div>
@@ -515,10 +524,13 @@
                 <p id="updateStatus" role="status" aria-live="polite">Ready to check for updates.</p>
               </div>
               <progress id="updateProgress" class="update-progress hidden" value="0" max="100" aria-label="Update download progress"></progress>
-              <div class="update-actions">
-                <button id="checkUpdates" class="secondary-button" type="button">Check for updates</button>
+<div class="update-actions">
+                <button id="checkUpdates" class="secondary-button" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  Check for updates
+                </button>
                 <button id="updateAction" class="primary-button" type="button" hidden></button>
-                <button id="whatsNew" class="text-button" type="button" hidden aria-expanded="false" aria-controls="releaseNotesPanel">What’s new?</button>
+                <button id="whatsNew" class="text-button" type="button" hidden aria-expanded="false" aria-controls="releaseNotesPanel">What's new?</button>
               </div>
               <div id="releaseNotesPanel" class="release-notes hidden">
                 <h4>What’s new in this release</h4>
@@ -527,7 +539,7 @@
             </div>
 
             <div class="about-copy">
-              <strong>Personal AI for your PC</strong>
+              <strong>Flight AI for your PC</strong>
               <p>Settings and chat history are stored on this PC. Chat requests and your API key are sent to the AI provider you select to provide AI responses. Updates are delivered from GitHub Releases.</p>
             </div>
           </section>

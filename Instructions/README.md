@@ -1,6 +1,6 @@
-# Personal AI
+# Flight AI
 
-Personal AI is a desktop AI chat app for Windows. It connects to Groq with your own API key and keeps your conversations, settings, and memory on your computer. -- YOUR INFORMATION WILL NEVER EVER BE LEAKED NOR FORCED TO BE LEAKED.
+Flight AI is a desktop AI chat app for Windows. It connects to Groq with your own API key and keeps your conversations, settings, and memory on your computer. -- YOUR INFORMATION WILL NEVER EVER BE LEAKED NOR FORCED TO BE LEAKED.
 
 ## Features
 
@@ -30,17 +30,17 @@ Personal AI is a desktop AI chat app for Windows. It connects to Groq with your 
 
 - **Appearance.** Theme and **Relaunch after updating** (on by default).
 
-- **About Personal AI.** Version information and **Check for updates**.
+- **About Flight AI.** Version information and **Check for updates**.
 
 Hardware acceleration is on by default. If the interface stutters, turn it off and restart the app to use software rendering.
 
 ## Updates
 
-Personal AI checks for updates when it starts and downloads them in the background. You can turn automatic checks off in **Settings → General**.
+Flight AI checks for updates when it starts and downloads them in the background. You can turn automatic checks off in **Settings → General**.
 
-To check manually, open **Settings → About Personal AI** and click **Check for updates**. When an update is ready, click **Restart to update** to install it. If you are already on the latest version, the app tells you so.
+To check manually, open **Settings → About Flight AI** and click **Check for updates**. When an update is ready, click **Restart to update** to install it. If you are already on the latest version, the app tells you so.
 
-If an installed copy won't open, [download the latest `Personal-AI-App-Setup.exe`](https://github.com/Aidenthebest6789/personal-ai-desktop-starter/releases/latest/download/Personal-AI-App-Setup.exe) and run it to repair the installation.
+If an installed copy won't open, [download the latest `Flight-AI-App-Setup.exe`](https://github.com/Aidenthebest6789/flight-ai-desktop-starter/releases/latest/download/Flight-AI-App-Setup.exe) and run it to repair the installation.
 
 ## Privacy
 
@@ -60,7 +60,7 @@ The full Privacy Policy and Terms of Service are in [LEGAL.txt](LEGAL.txt) and a
 
 Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-Personal AI is applying to the SignPath Foundation open-source program. Until approval, Windows releases are not code signed, and Windows SmartScreen may warn you when you run the installer. Once approved, Windows installers published in this repository's releases will be signed through SignPath.
+Flight AI is applying to the SignPath Foundation open-source program. Until approval, Windows releases are not code signed, and Windows SmartScreen may warn you when you run the installer. Once approved, Windows installers published in this repository's releases will be signed through SignPath.
 
 - Only binaries built from the source code in this repository are submitted for signing.
 

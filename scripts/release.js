@@ -46,16 +46,16 @@ function validatePackagedStorage() {
 }
 
 function validatePackagedIcon() {
-  const sourcePath = path.join(root, "src", "assets", "personal-ai-app-icon.ico");
-  const packagedPath = path.join(root, "dist", "win-unpacked", "resources", "personal-ai-app-icon-v2.ico");
+  const sourcePath = path.join(root, "src", "assets", "flight-ai-icon.ico");
+  const packagedPath = path.join(root, "dist", "win-unpacked", "resources", "flight-ai-icon.ico");
   const source = fs.readFileSync(sourcePath);
   const packaged = fs.readFileSync(packagedPath);
   if (!source.equals(packaged)) {
-    throw new Error("The packaged shortcut icon does not match src/assets/personal-ai-app-icon.ico.");
+    throw new Error("The packaged shortcut icon does not match src/assets/flight-ai-icon.ico.");
   }
 
   const installerScript = fs.readFileSync(path.join(root, "build", "installer.nsh"), "utf8");
-  const resourcePath = '$INSTDIR\\resources\\personal-ai-app-icon-v2.ico';
+  const resourcePath = '$INSTDIR\\resources\\flight-ai-icon.ico';
   const references = installerScript.split(resourcePath).length - 1;
   if (references !== 2) {
     throw new Error("The installer must set the bundled icon on both shortcuts.");
@@ -71,7 +71,7 @@ function formatReleaseNotes(version, subjects) {
     ? changes.map(subject => `- ${subject}`).join("\n")
     : "- Maintenance and reliability improvements.";
 
-  return `## What's new in Personal AI ${version}\n\n${bullets}`;
+  return `## What's new in Flight AI ${version}\n\n${bullets}`;
 }
 
 function main() {
@@ -108,7 +108,7 @@ function main() {
   validatePackagedStorage();
   validatePackagedIcon();
 
-  const installer = "dist/Personal-AI-App-Setup.exe";
+  const installer = "dist/Flight-AI-Setup.exe";
   const artifacts = [
     installer,
     `${installer}.blockmap`,
@@ -143,7 +143,7 @@ function main() {
     tag,
     ...artifacts,
     "--title",
-    `Personal AI ${tag}`,
+    `Flight AI ${tag}`,
     "--notes",
     releaseNotes,
     "--latest"

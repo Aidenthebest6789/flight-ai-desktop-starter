@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Personal AI - Renderer process
+   Flight AI - Renderer process
    --------------------------------------------------------------------------
     1. Constants & configuration
     2. DOM helpers
@@ -25,7 +25,7 @@ const NEW_CHAT_TITLE = "New chat";
 const EMPTY_RESPONSE_TITLE = "The model returned an empty response.";
 
 const UPDATE_CHECK_TIMEOUT_MS = 20000;
-const NOTIFICATION_DURATION_MS = 10000;
+const NOTIFICATION_DURATION_MS = 4000;
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -1096,7 +1096,7 @@ function showNotification(message, type) {
       title.textContent = "";
       messageEl.textContent = "";
     }
-  }, 5000);
+  }, 4000);
 }
 
 function dismissNotification() {
@@ -1634,8 +1634,8 @@ async function handleUpdateAction() {
       showUpdateStatus({
         status: "installing",
         message: relaunchAfterUpdate
-          ? "Installing update. Personal AI will reopen automatically."
-          : "Installing update. Reopen Personal AI after installation finishes."
+          ? "Installing update. Flight AI will reopen automatically."
+          : "Installing update. Reopen Flight AI after installation finishes."
       });
       await window.personalAI.installUpdate();
     }
@@ -2010,7 +2010,7 @@ function wireLockScreenEvents() {
       $("appUnlockPin").value = "";
       await initializeApplication();
     } catch (error) {
-      $("appUnlockError").textContent = errorMessage(error, "Could not unlock Personal AI.");
+      $("appUnlockError").textContent = errorMessage(error, "Could not unlock Flight AI.");
     } finally {
       button.disabled = false;
     }
@@ -2051,7 +2051,7 @@ async function initializeApplication() {
     $("connectionText").textContent = "Settings unavailable";
     showAppNotification({
       type: "failure",
-      title: "Personal AI could not load its local data",
+      title: "Flight AI could not load its local data",
       message: errorMessage(failure.reason, "Check local storage permissions.")
     });
   }
@@ -2092,6 +2092,31 @@ function runDeferredStartup() {
     // Only rewrite the history file when something actually changed.
     saveConversations().catch(error => console.error("Could not save repaired chat titles.", error));
   }
+
+  // Check internet connectivity
+  checkInternetConnection()
+    .then(online => {
+      if (!online) showOfflineNotification();
+    })
+    .catch(err => console.error("Internet connectivity check failed:", err));
+}
+
+// Network detection - delegates to main process for reliable check
+async function checkInternetConnection() {
+  try {
+    const result = await window.personalAI.checkInternet();
+    return result.online === true;
+  } catch {
+    return false;
+  }
+}
+
+function showOfflineNotification() {
+  showAppNotification({
+    type: "failure",
+    title: "No internet connection",
+    message: "Flight AI cannot reach the internet. Some features may not work until connectivity is restored."
+  });
 }
 
 async function boot() {
@@ -2105,11 +2130,15 @@ async function boot() {
       return;
     }
     $("appShell").hidden = false;
+    // Reset zoom level on startup
+    if (window.personalAI?.resetZoom) {
+      window.personalAI.resetZoom();
+    }
     await initializeApplication();
   } catch (error) {
     showAppNotification({
       type: "failure",
-      title: "Personal AI could not start",
+      title: "Flight AI could not start",
       message: errorMessage(error, "Could not check the app lock state.")
     });
   }
@@ -2133,3 +2162,37 @@ function wireProviderFallbackEvents() {
     });
   });
 }
+
+// Zoom controls
+function setupZoomControls() {
+  if (typeof window.personalAI === "undefined" || typeof window.personalAI.getZoomFactor !== "function") return;
+
+  function onKeyDown(e) {
+    if (e.ctrlKey || e.metaKey) {
+      // Don't intercept zoom shortcuts when typing in input/textarea
+      const target = e.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key === "0") {
+        e.preventDefault();
+        window.personalAI.resetZoom();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        const current = window.personalAI.getZoomFactor();
+        window.personalAI.setZoomFactor(Math.min(current + 0.1, 3.0));
+      } else if (e.key === "-") {
+        e.preventDefault();
+        const current = window.personalAI.getZoomFactor();
+        window.personalAI.setZoomFactor(Math.max(current - 0.1, 0.5));
+      }
+    }
+  }
+
+  document.addEventListener("keydown", onKeyDown);
+
+  return () => document.removeEventListener("keydown", onKeyDown);
+}
+
+setupZoomControls();

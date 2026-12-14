@@ -9,7 +9,7 @@ function createTestStorage(t, available = true, shortcutDefaults = {
   createDesktopShortcut: true,
   createStartMenuShortcut: true
 }) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "personal-ai-storage-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "flight-ai-storage-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
 
   const safeStorage = {
@@ -515,7 +515,7 @@ test("update outcome reports successful version change and consumes the marker",
 
   assert.deepEqual(await storage.consumeUpdateResult("1.0.5"), {
     type: "success",
-    title: "Personal AI has officially updated!",
+    title: "Flight AI has officially updated!",
     message: "You are now running version 1.0.5."
   });
   assert.equal(fs.existsSync(path.join(directory, "update-result.json")), false);
@@ -528,7 +528,7 @@ test("update outcome reports failed install with reason after restart", async t 
 
   assert.deepEqual(await storage.consumeUpdateResult("1.0.4"), {
     type: "failure",
-    title: "Personal AI failed to update",
+    title: "Flight AI failed to update",
     message: "Installer could not be started."
   });
 });

@@ -1,10 +1,10 @@
 ## Install
 
-1. [Download Personal-AI-App-Setup.exe](https://github.com/Aidenthebest6789/personal-ai-desktop-starter/releases/latest/download/Personal-AI-App-Setup.exe).
+1. [Download Flight-AI-Setup.exe](https://github.com/Aidenthebest6789/flight-ai-desktop-starter/releases/latest/download/Flight-AI-Setup.exe).
 
 2. Run the installer. It shows the Privacy Policy and Terms of Service first. Scroll to the end and accept to continue.
 
-3. On the final page, choose whether to launch Personal AI and whether to create desktop and Start menu shortcuts.
+3. On the final page, choose whether to launch Flight AI and whether to create desktop and Start menu shortcuts.
 
 4. Open **Settings → AI Configuration** and paste your Groq API key.
 

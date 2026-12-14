@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Personal AI - Electron main process
+   Flight AI - Electron main process
    --------------------------------------------------------------------------
    1. Imports & startup trace
    2. Constants
@@ -67,7 +67,7 @@ traceStartup("modules loaded");
    2. Constants
    ------------------------------------------------------------------------ */
 
-const APP_DISPLAY_NAME = "Personal AI";
+const APP_DISPLAY_NAME = "Flight AI";
 
 const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
@@ -130,7 +130,7 @@ let hardwareAccelerationAtStartup = true;
    ------------------------------------------------------------------------ */
 
 if (process.platform === "win32") {
-  app.setAppUserModelId("local.personalaidesktop");
+  app.setAppUserModelId("local.flightaidesktop");
 }
 
 const storage = createStorage({
@@ -257,8 +257,8 @@ applyHardwareAccelerationPreference();
 
 function getApplicationIconPath() {
   return app.isPackaged
-    ? path.join(process.resourcesPath, "personal-ai-app-icon-v2.ico")
-    : path.join(__dirname, "assets", "personal-ai-app-icon.ico");
+    ? path.join(process.resourcesPath, "flight-ai-icon.ico")
+    : path.join(__dirname, "assets", "flight-ai-icon.ico");
 }
 
 function getShortcutPath(location) {
@@ -325,7 +325,7 @@ async function setShortcut(location, enabled) {
   const operation = fs.existsSync(shortcutPath) ? "replace" : "create";
   const written = shell.writeShortcutLink(shortcutPath, operation, {
     target: app.getPath("exe"),
-    description: "Personal AI",
+    description: "Flight AI",
     icon: getApplicationIconPath(),
     iconIndex: 0
   });
@@ -405,7 +405,7 @@ function getPersistablePreferences(settings) {
 }
 
 function requireUnlockedApp() {
-  if (!appUnlocked) throw new Error("Unlock Personal AI before using this feature.");
+  if (!appUnlocked) throw new Error("Unlock Flight AI before using this feature.");
 }
 
 function openExternalUrl(target) {
@@ -416,7 +416,7 @@ function openExternalUrl(target) {
       console.error(`Could not open external link ${url.href}.`, error);
     });
   } catch (error) {
-    console.error("Personal AI blocked an invalid external link.", error);
+    console.error("Flight AI blocked an invalid external link.", error);
   }
 }
 
@@ -768,8 +768,8 @@ function handleWindowClose(event) {
     buttons: ["Keep open", "Close app"],
     defaultId: 0,
     cancelId: 0,
-    title: "Close Personal AI?",
-    message: detail || "Are you sure you want to close Personal AI?"
+    title: "Close Flight AI?",
+    message: detail || "Are you sure you want to close Flight AI?"
   });
 
   storage.readSettings().then(async settings => {
@@ -828,15 +828,15 @@ function registerWindowEvents(win) {
 
   win.webContents.on("did-fail-load", (_event, errorCode, errorDescription, url, isMainFrame) => {
     if (!isMainFrame) return;
-    const message = `Personal AI could not load its window (${errorCode}): ${errorDescription}\n\n${url}`;
+    const message = `Flight AI could not load its window (${errorCode}): ${errorDescription}\n\n${url}`;
     console.error(message);
-    dialog.showErrorBox("Personal AI could not start", message);
+    dialog.showErrorBox("Flight AI could not start", message);
   });
 
   win.webContents.on("render-process-gone", (_event, details) => {
     const message = `The app window stopped unexpectedly (${details.reason}).`;
     console.error(message, details);
-    dialog.showErrorBox("Personal AI stopped unexpectedly", message);
+    dialog.showErrorBox("Flight AI stopped unexpectedly", message);
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -861,7 +861,7 @@ function createWindow() {
     show: false,
     backgroundColor: "#11131a",
     icon: getApplicationIconPath(),
-    title: "Personal AI",
+    title: "Flight AI",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -932,6 +932,50 @@ function registerAppIpc() {
     requireUnlockedApp();
     const { listProviders } = require("./providers");
     return listProviders();
+  });
+
+  handleIpc("app:check-internet", async () => {
+    const { net } = require("electron");
+    const endpoints = [
+      "https://www.gstatic.com/generate_204",
+      "https://connectivitycheck.gstatic.com/generate_204",
+      "https://cloudflare.com/cdn-cgi/trace",
+      "https://detectportal.firefox.com/success.txt",
+      "https://www.msftconnecttest.com/connecttest.txt"
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const result = await new Promise((resolve) => {
+          const request = net.request({ method: "GET", url });
+          const timeout = setTimeout(() => {
+            request.destroy();
+            resolve(false);
+          }, 5000);
+
+          request.on("response", (response) => {
+            clearTimeout(timeout);
+            let data = "";
+            response.on("data", (chunk) => { data += chunk; });
+            response.on("end", () => {
+              resolve(response.statusCode >= 200 && response.statusCode < 300);
+            });
+          });
+
+          request.on("error", () => {
+            clearTimeout(timeout);
+            resolve(false);
+          });
+
+          request.end();
+        });
+
+        if (result) return { online: true };
+      } catch {
+        // Try next endpoint
+      }
+    }
+    return { online: false };
   });
 }
 
@@ -1330,11 +1374,11 @@ function runDeferredStartupWork() {
 
   loadConfiguredPlugins().catch(error => {
     duckDuckGoPluginError = error.message || "DuckDuckGo Search could not be loaded.";
-    console.error("Could not load Personal AI plugins.", error);
+    console.error("Could not load Flight AI plugins.", error);
   });
 
   refreshExistingShortcutIcons().catch(error => {
-    console.error("Could not refresh Personal AI shortcut icons.", error);
+    console.error("Could not refresh Flight AI shortcut icons.", error);
   });
 }
 
